@@ -1,0 +1,16 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: if [ -f LaserVR.zip ]; then unzip -o LaserVR.zip; fi
+      - run: mkdir -p app/src/main/assets && curl -fL -o app/src/main/assets/pose.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: LaserVR-apk, path: app/build/outputs/apk/debug/app-debug.apk }
